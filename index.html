@@ -1200,18 +1200,7 @@ window.addEventListener('hashchange', () => { const t = (location.hash || '#dash
 document.addEventListener('submit', e => { if (e.target.id === 'authForm') { e.preventDefault(); doAuth(e.target); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (isDirty()) flush(); } else pull(); });
 window.addEventListener('online', () => { if (isDirty()) flush(); else pull(); });
-if (sb) {
-  sb.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY') { authMode = 'recover'; render(); return; }
-    if (event === 'SIGNED_OUT') { user = null; state = fresh(); dirtyVer = savedVer = 0; lastSynced = null; phase = 'auth'; authMode = 'signin'; render(); return; }
-    if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
-      if (session) { if (!user || user.id !== session.user.id) setTimeout(() => enterApp(session), 0); }
-      else if (event === 'INITIAL_SESSION') { phase = 'auth'; render(); }
-    }
-  });
-  setTimeout(() => { if (phase === 'loading' && !user) { phase = 'auth'; render(); } }, 8000);
-} else { phase = 'auth'; }
-render();
+enterLocal();
 })();
 </script>
 </body>

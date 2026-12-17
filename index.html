@@ -266,8 +266,8 @@ select.in.warn{background-color:var(--red-l)}
 const STORE = 'uc-money-cache-pt';
 const TABLE = 'user_data_pt';   // this Portuguese version keeps its own table, separate from the English one
 const LEGACY_KEY = 'uc-never-used-pt'; // numbers saved on this device before accounts existed
-const SB_URL = 'https://hywmmmvwkfddjntptaah.supabase.co';
-const SB_KEY = 'sb_publishable_icyTNiz3uF88SFyShoHN0w_fJJ590v4'; // public key: safe in the page; row-level security protects each account
+const SB_URL = 'https://icyjbcosrnhacintrapl.supabase.co';
+const SB_KEY = 'sb_publishable_EHOPWD1cwFxEQ091r4ipVA_japXhkd6'; // public key: safe in the page; row-level security protects each account
 const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MONTHS_LONG = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const COLORS = ['#A0525E','#C9929B','#B8996A','#7E9166','#6E3340','#D9B8BC','#8C7A7E','#5F7A8A','#D4A373','#A8B58F'];
@@ -1200,7 +1200,18 @@ window.addEventListener('hashchange', () => { const t = (location.hash || '#dash
 document.addEventListener('submit', e => { if (e.target.id === 'authForm') { e.preventDefault(); doAuth(e.target); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (isDirty()) flush(); } else pull(); });
 window.addEventListener('online', () => { if (isDirty()) flush(); else pull(); });
-enterLocal();
+if (sb) {
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') { authMode = 'recover'; render(); return; }
+    if (event === 'SIGNED_OUT') { user = null; state = fresh(); dirtyVer = savedVer = 0; lastSynced = null; phase = 'auth'; authMode = 'signin'; render(); return; }
+    if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
+      if (session) { if (!user || user.id !== session.user.id) setTimeout(() => enterApp(session), 0); }
+      else if (event === 'INITIAL_SESSION') { phase = 'auth'; render(); }
+    }
+  });
+  setTimeout(() => { if (phase === 'loading' && !user) { phase = 'auth'; render(); } }, 8000);
+} else { phase = 'auth'; }
+render();
 })();
 </script>
 </body>
